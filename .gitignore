@@ -1,0 +1,11 @@
+# Datos descargados: se regeneran con src/descargar_cima.py
+data/*
+!data/.gitkeep
+
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Claves
+.env
