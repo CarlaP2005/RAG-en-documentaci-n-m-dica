@@ -72,7 +72,7 @@ def tiene_ficha_por_secciones(medicamento):
 def elegir_muestra(catalogo, cantidad, semilla):
     """Elige al azar un medicamento por principio activo.
 
-    Los genéricos de un mismo principio activo tienen fichas casi idénticas,
+    Los genéricos de un mismo principio activo tienen fichas muy parecidas,
     así que una muestra sin este filtro estaría llena de repeticiones.
     """
     por_principio = {}
@@ -94,6 +94,7 @@ def main():
     parser.add_argument("--semilla", type=int, default=42, help="para repetir la misma muestra")
     parser.add_argument("--pausa", type=float, default=0.3, help="segundos entre peticiones")
     parser.add_argument("--salida", type=Path, default=CARPETA_DATOS)
+    parser.add_argument("--actualizar", action="store_true", help="vuelve a descargar todo")
     args = parser.parse_args()
 
     carpeta_fichas = args.salida / "fichas"
@@ -101,7 +102,7 @@ def main():
     sesion = crear_sesion()
 
     ruta_catalogo = args.salida / "catalogo.json"
-    if not ruta_catalogo.exists():
+    if args.actualizar or not ruta_catalogo.exists():
         guardar_json(ruta_catalogo, descargar_catalogo(sesion, args.pausa))
     catalogo = leer_json(ruta_catalogo)
 
@@ -112,7 +113,7 @@ def main():
     for i, medicamento in enumerate(muestra, start=1):
         nregistro = medicamento["nregistro"]
         ruta = carpeta_fichas / f"{nregistro}.json"
-        if not ruta.exists():
+        if args.actualizar or not ruta.exists(): 
             try:
                 secciones = pedir_json(
                     sesion,
