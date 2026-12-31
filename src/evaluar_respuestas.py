@@ -19,14 +19,13 @@ import sys
 import time
 from pathlib import Path
 
-from buscar import BuscadorBM25, cargar_fragmentos
-from responder import MODELOS, responder
+from responder import MODELOS, buscar_fragmentos, crear_buscador, redactar
 
 RAIZ = Path(__file__).resolve().parent.parent
 COLUMNAS = ["id", "tipo", "modelo", "pregunta", "esperada", "respuesta", "hay_respuesta",
             "cita_correcta", "citas", "correcta"]
-# Segundos entre preguntas. Groq da 8.000 tokens por minuto y cada una gasta unos 3.700.
-PAUSA = {"groq": 30, "gemini": 6}
+# Segundos entre preguntas. Groq da 8.000 tokens por minuto y cada una gasta unos 2.000.
+PAUSA = {"groq": 18, "gemini": 6}
 INTENTOS = 4  # por pregunta, si Gemini falla de forma temporal
 ESPERA_MAXIMA = 120  # si pide esperar más segundos, es mejor parar y seguir otro día
 
@@ -63,11 +62,11 @@ def evaluar(pregunta, resultado):
     }
 
 
-def responder_con_reintentos(buscador, pregunta, proveedor):
+def redactar_con_reintentos(pregunta, fragmentos, proveedor):
     """Reintenta los fallos temporales avisando en pantalla de cada espera."""
     for intento in range(1, INTENTOS + 1):
         try:
-            return responder(buscador, pregunta, proveedor)
+            return redactar(pregunta, fragmentos, proveedor)
         except Exception as error:
             codigo = getattr(error, "status_code", None)
             if codigo not in (429, 500, 502, 503, 504) or intento == INTENTOS:
@@ -93,7 +92,7 @@ def main():
     proveedor = sys.argv[1] if len(sys.argv) > 1 else "groq"
     if proveedor not in MODELOS:
         sys.exit("Uso: python src/evaluar_respuestas.py [groq | gemini]")
-    salida = RAIZ / "evaluacion" / f"respuestas-{proveedor}.csv"
+    salida = RAIZ / "evaluacion" / f"respuestas-{proveedor}-reordenado.csv"
     filas = leer_csv(salida) if salida.exists() else []
     hechas = {f["id"] for f in filas}
     pendientes = [p for p in leer_csv(RAIZ / "evaluacion" / "preguntas.csv") if p["id"] not in hechas]
@@ -101,10 +100,11 @@ def main():
     if pendientes:
         minutos = len(pendientes) * PAUSA[proveedor] / 60
         print(f"{len(pendientes)} preguntas con {MODELOS[proveedor]}: unos {minutos:.0f} minutos")
-        buscador = BuscadorBM25(cargar_fragmentos())
+        buscador = crear_buscador()
     for i, pregunta in enumerate(pendientes, start=1):
         try:
-            resultado = responder_con_reintentos(buscador, pregunta["pregunta"], proveedor)
+            fragmentos = buscar_fragmentos(buscador, pregunta["pregunta"])
+            resultado = redactar_con_reintentos(pregunta["pregunta"], fragmentos, proveedor)
             filas.append(evaluar(pregunta, resultado))
         except Exception as error:  # sin conexión, límite agotado, respuesta mal formada...
             print(f"\nParado en {pregunta['id']}: {error}")

@@ -1,0 +1,11 @@
+grupo,buscador,preguntas,acierto@1,acierto@5,intervalo@5,acierto@10,MRR,segundos
+desarrollo,Palabras (BM25),42,0.595,0.738,60%-86%,0.905,0.670,0.02
+desarrollo,Semántico,42,0.310,0.595,45%-74%,0.714,0.425,0.01
+desarrollo,Híbrido,42,0.524,0.762,62%-88%,0.952,0.646,0.03
+desarrollo,Palabras + reordenar,42,0.667,0.952,88%-100%,0.976,0.795,4.40
+desarrollo,Híbrido + reordenar,42,0.643,0.929,83%-100%,0.952,0.779,4.64
+validación,Palabras (BM25),50,0.420,0.700,56%-82%,0.780,0.516,0.01
+validación,Semántico,50,0.260,0.540,40%-68%,0.580,0.366,0.01
+validación,Híbrido,50,0.360,0.640,50%-78%,0.780,0.497,0.03
+validación,Palabras + reordenar,50,0.680,0.840,74%-94%,0.840,0.752,4.39
+validación,Híbrido + reordenar,50,0.700,0.860,76%-94%,0.880,0.767,4.37

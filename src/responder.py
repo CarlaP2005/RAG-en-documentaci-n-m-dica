@@ -19,12 +19,13 @@ from google import genai
 from groq import Groq
 
 from buscar import BuscadorBM25, cargar_fragmentos
+from buscar_mejor import BuscadorReordenado
 
 RAIZ = Path(__file__).resolve().parent.parent
 # Por orden: si el primero falla, se prueba con el siguiente.
 MODELOS = {"gemini": "gemini-3.8-flash", "groq": "openai/gpt-oss-120b"}
 ESPERA = 30  # segundos como máximo por cada petición
-FRAGMENTOS = 10  # con 10, el buscador encuentra la respuesta en el 90 % de los casos
+FRAGMENTOS = 5  # al reordenar, con 5 se acierta casi lo mismo que con 10 y se gasta la mitad
 
 INSTRUCCIONES = """\
 Respondes preguntas sobre medicamentos usando únicamente las fuentes numeradas
@@ -61,6 +62,15 @@ def crear_cliente(proveedor):
     if proveedor == "groq":
         return Groq(timeout=ESPERA, max_retries=0)
     return genai.Client(http_options={"timeout": ESPERA * 1000, "retry_options": {"attempts": 1}})
+
+
+def crear_buscador():
+    """El que mejor ha salido en comparar_busqueda.py."""
+    return BuscadorReordenado(BuscadorBM25(cargar_fragmentos()))
+
+
+def buscar_fragmentos(buscador, pregunta):
+    return [f for _, f in buscador.buscar(pregunta, FRAGMENTOS)]
 
 
 def escribir_mensaje(pregunta, fragmentos):
@@ -101,9 +111,8 @@ def preguntar_gemini(mensaje):
     return interaccion.output_text
 
 
-def responder(buscador, pregunta, proveedor):
+def redactar(pregunta, fragmentos, proveedor):
     """Devuelve la respuesta, los fragmentos que cita y el modelo que la ha escrito."""
-    fragmentos = [f for _, f in buscador.buscar(pregunta, FRAGMENTOS)]
     preguntar = preguntar_groq if proveedor == "groq" else preguntar_gemini
     datos = json.loads(preguntar(escribir_mensaje(pregunta, fragmentos)))
     # El modelo podría citar un número que no existe: esas citas se descartan.
@@ -116,12 +125,12 @@ def responder(buscador, pregunta, proveedor):
     }
 
 
-def responder_con_respaldo(buscador, pregunta):
+def redactar_con_respaldo(pregunta, fragmentos):
     """Prueba los modelos por orden hasta que uno conteste."""
     for proveedor, modelo in MODELOS.items():
         print(f"Preguntando a {modelo}...", flush=True)
         try:
-            return responder(buscador, pregunta, proveedor)
+            return redactar(pregunta, fragmentos, proveedor)
         except Exception as error:  # saturado, límite agotado, sin clave, sin conexión...
             print(f"  No ha respondido: {error}")
     return None
@@ -130,7 +139,8 @@ def responder_con_respaldo(buscador, pregunta):
 def main():
     if len(sys.argv) < 2:
         sys.exit('Uso: python src/responder.py "tu pregunta"')
-    resultado = responder_con_respaldo(BuscadorBM25(cargar_fragmentos()), " ".join(sys.argv[1:]))
+    pregunta = " ".join(sys.argv[1:])
+    resultado = redactar_con_respaldo(pregunta, buscar_fragmentos(crear_buscador(), pregunta))
     if resultado is None:
         sys.exit("No ha respondido ningún modelo. Prueba otra vez en unos minutos.")
     print(f"\n{resultado['respuesta']}\n")
