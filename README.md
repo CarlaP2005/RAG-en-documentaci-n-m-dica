@@ -33,7 +33,7 @@ enlace a CIMA para comprobarla:
 
 | Qué se mide | Primera versión | Versión actual |
 | --- | --- | --- |
-| Respuestas correctas, revisadas a mano | 48 de 50 (96 %) | En revisión |
+| Respuestas correctas | 48 de 50 (96 %) | 49 de 50 (98 %), provisional |
 | Cita el fragmento esperado | 35 de 42 (83 %) | 39 de 42 (93 %) |
 | Se abstiene cuando no hay respuesta | 8 de 8 | 8 de 8 |
 | Encuentra el fragmento entre los 5 primeros | 74 % | 95 % |
@@ -97,7 +97,9 @@ con el texto en la sección equivocada y 8 sin respuesta en los datos. Las conte
 un solo modelo, `openai/gpt-oss-120b` en Groq, para no mezclar resultados.
 
 **Criterio:** una respuesta es correcta si el dato equivale al de la ficha, aunque
-use otras palabras. Las he revisado a mano una por una.
+use otras palabras. Las de la primera versión las he revisado a mano una por una.
+Las de la actual tienen una corrección provisional hecha con ayuda de IA, pendiente
+de mi revisión.
 
 En la primera versión:
 
@@ -111,7 +113,7 @@ En la versión actual, con las mismas preguntas:
 - Las citas de la fuente esperada suben de 35 a 39 de 42. De las tres que faltan,
   dos (P07 y P20) citan otras secciones que también respaldan la respuesta.
   Contándolas, serían 41 de 42 (98 %).
-- P27 ya se contesta. P38, una pregunta coloquial, sigue fallando porque
+- P27 ya se contesta. P38, una pregunta coloquial, es el único fallo: sigue así porque
   el buscador no encuentra el fragmento.
 
 Las preguntas y las respuestas revisadas están en [`evaluacion/`](evaluacion).
@@ -131,7 +133,8 @@ El análisis completo está en [el notebook de exploración](notebooks/01_explor
 - Solo conoce 200 medicamentos, y sus fichas pueden haber cambiado desde la descarga.
 - Con unas 50 preguntas por grupo, el azar pesa: los porcentajes son orientativos.
 - El examen lo contesta Groq. No he medido las respuestas de Gemini.
-- Las respuestas las ha revisado una sola persona, sin nadie más que las contraste.
+- Las respuestas de la primera versión las ha revisado una sola persona, y la
+  corrección de la versión actual es provisional.
 - Las preguntas se envían a Gemini o a Groq, así que no hay que incluir datos
   personales.
 
