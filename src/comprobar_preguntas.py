@@ -2,10 +2,13 @@
 
 Cada pregunta con respuesta debe citar un texto que aparezca literalmente en la
 sección indicada. Así nos aseguramos de evaluar el RAG con respuestas reales.
+
+Uso: python src/comprobar_preguntas.py [preguntas_validacion.csv]
 """
 
 import csv
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -17,7 +20,8 @@ def main():
         filas = [json.loads(linea) for linea in archivo]
     textos = {(f["nregistro"], f["seccion"]): f["texto"] for f in filas}
 
-    with (RAIZ / "evaluacion" / "preguntas.csv").open(encoding="utf-8", newline="") as archivo:
+    nombre = sys.argv[1] if len(sys.argv) > 1 else "preguntas.csv"
+    with (RAIZ / "evaluacion" / nombre).open(encoding="utf-8", newline="") as archivo:
         preguntas = list(csv.DictReader(archivo))
 
     errores = []
